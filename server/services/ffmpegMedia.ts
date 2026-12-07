@@ -164,7 +164,7 @@ export async function probeVideo(filePath: string): Promise<VideoProbeInfo> {
   if (!audioStream) {
     throw new MediaValidationError(
       'NO_AUDIO_TRACK',
-      'This video has no audio track. TranscribeAI requires spoken audio to generate a word-timestamped transcript.',
+      'This video has no audio track. TranscribAI requires spoken audio to generate a word-timestamped transcript.',
       400
     );
   }

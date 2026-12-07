@@ -168,7 +168,7 @@ router.post('/upload', (req, res) => {
       cleanupTemp();
       res.status(400).json({
         code: 'UNSUPPORTED_FILE_TYPE',
-        error: `Unsupported file type "${ext || 'unknown'}". TranscribeAI supports MP4, MOV, and WebM videos.`,
+        error: `Unsupported file type "${ext || 'unknown'}". TranscribAI supports MP4, MOV, and WebM videos.`,
       });
       return;
     }
@@ -177,7 +177,7 @@ router.post('/upload', (req, res) => {
       cleanupTemp();
       res.status(400).json({
         code: 'UNSUPPORTED_FILE_TYPE',
-        error: `Unsupported MIME type "${file.mimetype}". TranscribeAI supports MP4, MOV, and WebM videos.`,
+        error: `Unsupported MIME type "${file.mimetype}". TranscribAI supports MP4, MOV, and WebM videos.`,
       });
       return;
     }

@@ -429,7 +429,7 @@ export async function transcribeAudioWithGemini(
       if (plainTextPresent) {
         throw new TranscriptionError(
           'MISSING_WORD_TIMESTAMPS',
-          'The transcription model returned text without word-level timestamps. TranscribeAI disables text-to-video cutting when exact word timestamps are unavailable.',
+          'The transcription model returned text without word-level timestamps. TranscribAI disables text-to-video cutting when exact word timestamps are unavailable.',
           422
         );
       }

@@ -11,6 +11,7 @@ import type { HealthInfo, ProjectVideoMeta } from '../lib/transcriptTypes.ts';
 import { formatFileSize, formatTimestamp } from '../lib/formatTime.ts';
 import { ProcessingStatus } from './ProcessingStatus.tsx';
 import { EditorialPhoto } from './EditorialPhoto.tsx';
+import { PricingSection } from './PricingSection.tsx';
 
 const HERO_STUDIO_IMG = '/src/assets/images/hero_studio_creator_1795129290451.jpg';
 const STEP_MIC_IMG = '/src/assets/images/workflow_soundwave_mic_1795129289438.jpg';
@@ -74,10 +75,24 @@ export function UploadScreen({
 }: UploadScreenProps) {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const studioSectionRef = useRef<HTMLElement | null>(null);
 
   const maxMinutes = Math.round((health?.limits.maxDurationSeconds ?? 900) / 60);
   const maxMb = Math.round((health?.limits.maxFileSizeBytes ?? 250 * 1024 * 1024) / (1024 * 1024));
   const demoAvailable = health?.demoAvailable ?? true;
+
+  const scrollToSection = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleStartFree = () => {
+    if (studioSectionRef.current) {
+      studioSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  };
 
   const handleDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -92,34 +107,68 @@ export function UploadScreen({
   return (
     <div className="bg-studio-gradient flex min-h-screen flex-col text-[#14181F]">
       {/* 3-Zone Top Bar */}
-      <header className="sticky top-0 z-20 border-b border-[#14181F]/8 bg-[#FAF8F4]/75 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-[#14181F]/8 bg-[#FAF8F4]/78 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-6 py-4">
           {/* Zone 1: Single-element editorial wordmark */}
-          <span className="font-serif-editorial text-xl font-semibold tracking-tight text-[#14181F] whitespace-nowrap shrink-0">
-            TranscribeAI
-          </span>
+          <a
+            href="#studio"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="font-serif-editorial text-xl font-semibold tracking-tight text-[#14181F] whitespace-nowrap shrink-0"
+          >
+            TranscribAI
+          </a>
 
-          {/* Zone 2: Clean single-line navigation anchors */}
+          {/* Zone 2: Clean single-line navigation links */}
           <nav
-            aria-label="Workflow steps"
+            aria-label="Primary navigation"
             className="hidden items-center gap-7 text-sm text-[#596370] md:flex"
           >
-            <span
-              className={`whitespace-nowrap shrink-0 ${
-                !uploadedVideo ? 'font-medium text-[#14181F]' : 'text-[#0E746B]'
-              }`}
-            >
-              Upload
-            </span>
-            <span
-              className={`whitespace-nowrap shrink-0 ${
-                uploadedVideo ? 'font-medium text-[#14181F]' : ''
-              }`}
-            >
-              Transcribe
-            </span>
-            <span className="whitespace-nowrap shrink-0">Edit</span>
-            <span className="whitespace-nowrap shrink-0">Export</span>
+            {!uploadedVideo ? (
+              <>
+                <a
+                  href="#studio"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('studio');
+                  }}
+                  className="font-medium text-[#14181F] transition-colors hover:text-[#0E746B] whitespace-nowrap shrink-0"
+                >
+                  Studio
+                </a>
+                <a
+                  href="#workflow"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('workflow');
+                  }}
+                  className="transition-colors hover:text-[#14181F] whitespace-nowrap shrink-0"
+                >
+                  Workflow
+                </a>
+                <a
+                  href="#pricing"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection('pricing');
+                  }}
+                  className="transition-colors hover:text-[#14181F] whitespace-nowrap shrink-0"
+                >
+                  Pricing
+                </a>
+              </>
+            ) : (
+              <>
+                <span className="text-[#0E746B] whitespace-nowrap shrink-0">Upload</span>
+                <span className="font-medium text-[#14181F] whitespace-nowrap shrink-0">
+                  Transcribe
+                </span>
+                <span className="whitespace-nowrap shrink-0">Edit</span>
+                <span className="whitespace-nowrap shrink-0">Export</span>
+              </>
+            )}
           </nav>
 
           {/* Zone 3: Single primary top-bar action */}
@@ -159,7 +208,7 @@ export function UploadScreen({
       </header>
 
       {/* Main content */}
-      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col justify-center px-6 py-10 lg:py-14">
+      <main className="mx-auto flex w-full max-w-[1320px] flex-1 flex-col justify-center px-6 py-10 lg:py-12">
         {error && (
           <div className="mb-6">
             <ProcessingStatus
@@ -184,9 +233,13 @@ export function UploadScreen({
         )}
 
         {!uploadedVideo ? (
-          <div className="space-y-14">
-            {/* Editorial 2-column hero split */}
-            <section className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-16">
+            {/* 1. Studio — Editorial 2-column upload split */}
+            <section
+              id="studio"
+              ref={studioSectionRef}
+              className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12"
+            >
               <div className="flex flex-col justify-between gap-8 lg:col-span-6">
                 <div className="space-y-4">
                   <p className="text-xs font-medium tracking-wide text-[#0E746B]">
@@ -306,7 +359,7 @@ export function UploadScreen({
                 <EditorialPhoto
                   src={HERO_STUDIO_IMG}
                   alt="Minimalist filmmaker studio desk with matte-black cinema lens, silver microphone, and open linen notebook in warm morning light"
-                  fallbackLabel="TranscribeAI Studio"
+                  fallbackLabel="TranscribAI Studio"
                   className="h-full w-full"
                   imgClassName="lg:h-full"
                 />
@@ -321,10 +374,11 @@ export function UploadScreen({
               </div>
             </section>
 
-            {/* Minimalist 3-column photography workflow gallery */}
+            {/* 2. Workflow — Minimalist 3-column photography gallery */}
             <section
-              aria-label="How TranscribeAI works"
-              className="border-t border-[#14181F]/10 pt-10"
+              id="workflow"
+              aria-label="How TranscribAI works"
+              className="border-t border-[#14181F]/10 pt-12"
             >
               <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
                 {WORKFLOW_CHAPTERS.map((item) => (
@@ -346,6 +400,11 @@ export function UploadScreen({
                 ))}
               </div>
             </section>
+
+            {/* 3. Pricing — Monthly & Annual tiers */}
+            <div className="border-t border-[#14181F]/10 pt-14">
+              <PricingSection onStartFree={handleStartFree} />
+            </div>
           </div>
         ) : (
           /* Post-upload preview & transcribe stage */

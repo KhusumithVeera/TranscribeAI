@@ -107,7 +107,7 @@ export default function App() {
         setIsUploading(false);
         setError({
           title: 'Network error during upload',
-          message: 'Could not reach the TranscribeAI server. Please try again.',
+          message: 'Could not reach the TranscribAI server. Please try again.',
         });
       };
 

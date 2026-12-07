@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FolderPlus, Redo2, Undo2 } from 'lucide-react';
+import { FolderPlus, Redo2, Undo2, X } from 'lucide-react';
 import type {
   EditDecisionList,
   EditHistorySnapshot,
@@ -32,6 +32,7 @@ import { VoiceSoothePanel } from './VoiceSoothePanel.tsx';
 import { TranscriptEditor } from './TranscriptEditor.tsx';
 import { ExportButton } from './ExportButton.tsx';
 import { ProcessingStatus } from './ProcessingStatus.tsx';
+import { PricingSection } from './PricingSection.tsx';
 
 interface EditorShellProps {
   project: ProjectVideoMeta;
@@ -68,6 +69,7 @@ export function EditorShell({
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [playerTime, setPlayerTime] = useState(0);
+  const [pricingModalOpen, setPricingModalOpen] = useState(false);
   const [toast, setToast] = useState<{
     message: string;
     tone: 'success' | 'info' | 'warning';
@@ -524,7 +526,7 @@ export function EditorShell({
 
       const blob = await fileRes.blob();
       const objectUrl = URL.createObjectURL(blob);
-      const baseName = project.filename.replace(/\.[^.]+$/, '') || 'transcribeai-video';
+      const baseName = project.filename.replace(/\.[^.]+$/, '') || 'transcribai-video';
       const suffix = voiceConfig.enabled ? '-soothing-edited.mp4' : '-edited.mp4';
 
       const anchor = document.createElement('a');
@@ -560,12 +562,12 @@ export function EditorShell({
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-6 py-3">
           {/* Zone 1: Brand wordmark */}
           <span className="font-serif-editorial text-xl font-semibold tracking-tight text-[#14181F] whitespace-nowrap shrink-0">
-            TranscribeAI
+            TranscribAI
           </span>
 
-          {/* Zone 2: Quiet unboxed project metadata */}
+          {/* Zone 2: Quiet unboxed project metadata + Pricing link */}
           <div className="hidden min-w-0 items-center gap-2 text-xs text-[#596370] md:flex">
-            <span className="max-w-[260px] truncate font-medium text-[#14181F]">
+            <span className="max-w-[240px] truncate font-medium text-[#14181F]">
               {project.filename}
             </span>
             <span aria-hidden="true" className="text-[#CBD2DA]">
@@ -595,6 +597,16 @@ export function EditorShell({
                 </span>
               </>
             )}
+            <span aria-hidden="true" className="text-[#CBD2DA]">
+              ·
+            </span>
+            <button
+              type="button"
+              onClick={() => setPricingModalOpen(true)}
+              className="text-xs font-medium text-[#596370] underline-offset-4 hover:text-[#14181F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Pricing
+            </button>
           </div>
 
           {/* Zone 3: Undo, Redo, New Video, Export MP4 */}
@@ -727,6 +739,30 @@ export function EditorShell({
           </div>
         </div>
       </main>
+      {/* Pricing dialog accessible from inside the editor without losing work */}
+      {pricingModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="TranscribAI pricing plans"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#14181F]/40 p-4 py-10 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPricingModalOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-5xl rounded-2xl border border-[#14181F]/12 bg-[#FAF8F4] p-7 shadow-2xl">
+            <button
+              type="button"
+              onClick={() => setPricingModalOpen(false)}
+              aria-label="Close pricing"
+              className="absolute right-5 top-5 rounded-lg p-2 text-[#596370] hover:bg-black/5 hover:text-[#14181F] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <PricingSection compact onStartFree={() => setPricingModalOpen(false)} />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

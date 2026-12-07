@@ -90,7 +90,7 @@ router.get('/projects/:id/media/render/:hash', (req, res) => {
   let downloadName: string | undefined;
   if (isDownload) {
     const parsed = path.parse(project.filename);
-    const safeBase = (parsed.name || 'transcribeai-video').replace(/[^\w.\-() ]+/g, '_');
+    const safeBase = (parsed.name || 'transcribai-video').replace(/[^\w.\-() ]+/g, '_');
     downloadName = `${safeBase}-edited.mp4`;
   }
 
